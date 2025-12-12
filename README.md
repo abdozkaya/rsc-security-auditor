@@ -1,7 +1,7 @@
 # 🛡️ RSC Security Auditor
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-15-black)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![Privacy](https://img.shields.io/badge/Privacy-Local%20Computation-green)
 
 **Detect critical security vulnerabilities (CVE-2025-66478, CVE-2025-55184) in your Next.js & React Server Components stack.**
