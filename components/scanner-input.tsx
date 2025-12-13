@@ -1,6 +1,9 @@
-import React from "react";
-import { Terminal, ShieldAlert, ScanSearch } from "lucide-react";
+"use client"; // Client component olduğunu belirtelim
+
+import React, { useState } from "react";
+import { Terminal, ShieldAlert, ScanSearch, Github, DownloadCloud, Loader2 } from "lucide-react";
 import { VULNERABILITY_DB } from "@/lib/vulnerability-db";
+import { fetchPackageJsonFromGithub } from "@/app/actions"; 
 
 interface ScannerInputProps {
   input: string;
@@ -11,6 +14,24 @@ interface ScannerInputProps {
 }
 
 export function ScannerInput({ input, setInput, onScan, onClear, isChecking }: ScannerInputProps) {
+  const [repoUrl, setRepoUrl] = useState("");
+  const [isFetching, setIsFetching] = useState(false);
+
+  const handleGithubImport = async () => {
+    if (!repoUrl) return;
+    setIsFetching(true);
+    
+    const result = await fetchPackageJsonFromGithub(repoUrl);
+    
+    if (result.success && result.data) {
+      setInput(result.data);
+    } else {
+      alert(result.error || "Hata oluştu.");
+    }
+    
+    setIsFetching(false);
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div className="space-y-4">
@@ -44,15 +65,33 @@ export function ScannerInput({ input, setInput, onScan, onClear, isChecking }: S
             ))}
           </div>
         </div>
+      </div>
 
-        <p className="text-zinc-500 text-xs">
-          Paste your <code className="bg-zinc-900 border border-zinc-800 px-1 py-0.5 rounded text-zinc-300">package.json</code> below:
-        </p>
+      <div className="flex gap-2 items-center">
+        <div className="relative flex-1 group">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500">
+            <Github size={16} />
+          </div>
+          <input 
+            type="text" 
+            value={repoUrl}
+            onChange={(e) => setRepoUrl(e.target.value)}
+            placeholder="https://github.com/vercel/next.js"
+            className="w-full bg-zinc-900 border border-zinc-800 rounded-md py-2 pl-10 pr-4 text-xs text-zinc-300 focus:outline-none focus:border-zinc-600 transition placeholder:text-zinc-600"
+          />
+        </div>
+        <button
+          onClick={handleGithubImport}
+          disabled={!repoUrl || isFetching}
+          className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 px-3 py-2 rounded-md text-xs font-medium transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isFetching ? <Loader2 size={14} className="animate-spin" /> : <DownloadCloud size={14} />}
+          Import
+        </button>
       </div>
 
       {/* Input Area */}
-      <div className="relative group flex-1 min-h-[350px]">
-        {/* Glow Effect */}
+      <div className="relative group flex-1 min-h-[300px]">
         <div className="absolute -inset-0.5 bg-gradient-to-r from-zinc-700 to-zinc-800 rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
         
         <div className="relative h-full flex flex-col">
@@ -65,7 +104,7 @@ export function ScannerInput({ input, setInput, onScan, onClear, isChecking }: S
           />
           <div className="absolute bottom-4 right-4 flex gap-2">
             {input && (
-              <button onClick={onClear} className="px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-white transition">
+              <button onClick={onClear} className="px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-white transition backdrop-blur-sm rounded-md">
                 Clear
               </button>
             )}
@@ -83,6 +122,10 @@ export function ScannerInput({ input, setInput, onScan, onClear, isChecking }: S
             </button>
           </div>
         </div>
+        
+        <p className="text-zinc-600 text-[10px] mt-2 text-center">
+          Or paste your <code className="text-zinc-500">package.json</code> content manually above.
+        </p>
       </div>
     </div>
   );
